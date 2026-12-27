@@ -1,14 +1,15 @@
 import SwiftUI
 
 enum AntiqueTheme {
-    static let forest = Color(red: 0.12, green: 0.20, blue: 0.16)
-    static let forestLight = Color(red: 0.19, green: 0.29, blue: 0.23)
-    static let parchment = Color(red: 0.94, green: 0.90, blue: 0.81)
-    static let paper = Color(red: 0.98, green: 0.96, blue: 0.91)
-    static let walnut = Color(red: 0.31, green: 0.22, blue: 0.16)
-    static let brass = Color(red: 0.63, green: 0.49, blue: 0.25)
-    static let ink = Color(red: 0.20, green: 0.17, blue: 0.13)
-    static let mutedInk = Color(red: 0.43, green: 0.38, blue: 0.30)
+    // Modern heritage palette: deep botanical green, warm ivory and restrained brass.
+    static let forest = Color(red: 0.075, green: 0.145, blue: 0.115)
+    static let forestLight = Color(red: 0.14, green: 0.235, blue: 0.18)
+    static let parchment = Color(red: 0.965, green: 0.936, blue: 0.865)
+    static let paper = Color(red: 0.985, green: 0.974, blue: 0.942)
+    static let walnut = Color(red: 0.30, green: 0.225, blue: 0.155)
+    static let brass = Color(red: 0.70, green: 0.555, blue: 0.315)
+    static let ink = Color(red: 0.13, green: 0.15, blue: 0.125)
+    static let mutedInk = Color(red: 0.40, green: 0.39, blue: 0.32)
 
     static func title(_ size: CGFloat) -> Font {
         .system(size: size, weight: .regular, design: .serif)
@@ -17,14 +18,19 @@ enum AntiqueTheme {
 
 struct PaperBackground: View {
     var body: some View {
-        AntiqueTheme.paper.ignoresSafeArea()
+        LinearGradient(
+            colors: [AntiqueTheme.paper, AntiqueTheme.parchment.opacity(0.42), AntiqueTheme.paper],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        .ignoresSafeArea()
     }
 }
 
 struct BrassDivider: View {
     var body: some View {
         Rectangle()
-            .fill(AntiqueTheme.brass.opacity(0.55))
+            .fill(AntiqueTheme.brass.opacity(0.38))
             .frame(height: 1)
     }
 }
