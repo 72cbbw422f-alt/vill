@@ -1211,6 +1211,15 @@ private struct SaveAntiqueSheet: View {
     @State private var notes = ""
     @State private var errorMessage: String?
 
+    init(image: UIImage, recognizedText: String, rawMarkingText: String) {
+        self.image = image
+        self.recognizedText = recognizedText
+        self.rawMarkingText = rawMarkingText
+        // Put uncorrected OCR in the dedicated markings field so the user
+        // can verify and edit it before saving, rather than having to copy it.
+        _markings = State(initialValue: rawMarkingText.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -1225,6 +1234,11 @@ private struct SaveAntiqueSheet: View {
                         field("Ungefärlig tidsperiod", placeholder: "Exempelvis omkring 1920", text: $estimatedPeriod)
                         field("Material", placeholder: "Exempelvis porslin, mässing, ek …", text: $materials)
                         field("Stämplar och signaturer", placeholder: "Skriv av exakt eller beskriv märkningen", text: $markings)
+                        if !rawMarkingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Text("Förifyllt med rå textavläsning. Kontrollera varje tecken mot bilden och rätta vid behov innan du sparar.")
+                                .font(.system(size: 11, design: .serif))
+                                .foregroundStyle(AntiqueTheme.mutedInk)
+                        }
                         field("Skick och mått", placeholder: "Slitage, skador, lagningar, höjd/bredd …", text: $conditionNotes)
                         field("Ursprung och proveniens", placeholder: "Tidigare ägare, inköpsplats eller historia", text: $provenance)
                         field("Inköpspris i kronor", placeholder: "Lämna tomt om okänt", text: $purchasePrice)
