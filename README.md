@@ -66,7 +66,7 @@ Antikspanaren/
 - [ ] Manuell körning och visuell kontroll på fysisk iPhone
 - [ ] Appikon och slutlig visuell QA
 - [x] Automatisk paketering av osignerad IPA som CI-artifact
-- [ ] Signering och verifierad installation via sidladdning
+- [ ] Signering och distribution via TestFlight med Codemagic
 
 ## Integritet och behörigheter
 När Xcode-projektet sätts upp måste appens `Info.plist` innehålla `NSCameraUsageDescription` med en tydlig svensk förklaring till varför kameran används. Bildbiblioteket hanteras via PhotosPicker och kräver inte generell åtkomst till hela bildbiblioteket.
@@ -82,6 +82,18 @@ Föremålsuppgifter och bildfiler sparas lokalt i appens dokumentkatalog. Ingen 
 6. Ingen funktion får införa en löpande kostnad för användaren eller utvecklaren.
 
 ## Byggstatus
-Detta repo innehåller SwiftUI-källkod och ett native Xcode-projekt (`Antikspanaren.xcodeproj`) med delat byggschema och svensk kamerabehörighet. GitHub Actions har genomfört godkända Xcode-byggen för både simulator och osignerad iOS-enhet samt paketerat en osignerad IPA. Detta verifierar kompilering och paketering, men inte att appen har startats eller visuellt testats på en fysisk iPhone. Signering och verifierad installation återstår. Bildklassificeringen är generell och ska inte tolkas som en expertbedömning av antikviteter. Rekommenderad bas är iOS 17 eller senare.
+Detta repo innehåller SwiftUI-källkod och ett native Xcode-projekt (`Antikspanaren.xcodeproj`) med delat byggschema och svensk kamerabehörighet. GitHub Actions har genomfört godkända Xcode-byggen för både simulator och osignerad iOS-enhet samt paketerat en osignerad IPA. Detta verifierar kompilering och paketering, men inte att appen har startats eller visuellt testats på en fysisk iPhone. Signering och distribution via Codemagic/TestFlight återstår. Bildklassificeringen är generell och ska inte tolkas som en expertbedömning av antikviteter. Rekommenderad bas är iOS 17 eller senare.
 
 För sidladdning behöver IPA-filen signeras. Gratis signering via Apple-ID har normalt en begränsad giltighetstid och måste förnyas regelbundet; det är en distributionsbegränsning, inte en kostnad från Antikspanaren.
+
+
+## TestFlight via Codemagic
+
+Projektet har en `codemagic.yaml` i repositoryts rot. Workflowet `ios-testflight` bygger projektets delade Xcode-schema `Antikspanaren`, signerar för App Store-distribution och skickar bygget till TestFlight.
+
+Codemagic behöver konfigureras med:
+- En App Store Connect API-nyckel under integrationen med namnet `Antikspanaren ASC` (eller samma namn som anges i `codemagic.yaml`).
+- Apple Distribution-certifikat och App Store-provisioningprofil för `se.antikspanaren.app`, tillagda eller hämtade under Code signing identities.
+- Ett app-record i App Store Connect för bundle identifier `se.antikspanaren.app`.
+
+Build-numret hämtas från Codemagics `BUILD_NUMBER`. Workflowet laddar upp bygget till TestFlight men lägger inte automatiskt till testare i en beta-grupp.
