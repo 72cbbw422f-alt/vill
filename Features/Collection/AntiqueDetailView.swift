@@ -239,9 +239,10 @@ struct AntiqueDetailView: View {
             }
             .font(.system(size: 11, design: .serif))
         }
-        .padding(14)
-        .background(AntiqueTheme.parchment)
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.55), lineWidth: 1))
+        .padding(16)
+        .background(AntiqueTheme.paper.opacity(0.92))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.30), lineWidth: 1))
     }
 
     private var imageGallery: some View {
@@ -254,8 +255,9 @@ struct AntiqueDetailView: View {
                                 Image(uiImage: image)
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: 270, height: 250)
+                                    .frame(width: 286, height: 260)
                                     .background(AntiqueTheme.parchment)
+                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             } else {
                                 ZStack {
                                     AntiqueTheme.parchment
@@ -263,7 +265,8 @@ struct AntiqueDetailView: View {
                                         .font(.largeTitle)
                                         .foregroundStyle(AntiqueTheme.brass)
                                 }
-                                .frame(width: 270, height: 250)
+                                .frame(width: 286, height: 260)
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             }
                         }
                         .overlay(alignment: .topTrailing) {
@@ -289,7 +292,7 @@ struct AntiqueDetailView: View {
                                     .padding(9)
                             }
                         }
-                        .overlay(Rectangle().stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.32), lineWidth: 1))
                     }
                 }
             }
@@ -319,7 +322,7 @@ struct AntiqueDetailView: View {
                 .frame(maxWidth: .infinity)
                 .padding(15)
                 .background(AntiqueTheme.forest)
-                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
         }
         .disabled(!pricesAreValid)
         .padding(.top, 4)
