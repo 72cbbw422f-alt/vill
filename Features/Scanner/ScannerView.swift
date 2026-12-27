@@ -1239,8 +1239,8 @@ private struct SaveAntiqueSheet: View {
                                 .font(.system(size: 11, design: .serif))
                                 .foregroundStyle(AntiqueTheme.mutedInk)
                         }
-                        field("Skick och mått", placeholder: "Slitage, skador, lagningar, höjd/bredd …", text: $conditionNotes)
-                        field("Ursprung och proveniens", placeholder: "Tidigare ägare, inköpsplats eller historia", text: $provenance)
+                        multilineField("Skick och mått", placeholder: "Slitage, skador, lagningar, höjd/bredd …", text: $conditionNotes)
+                        multilineField("Ursprung och proveniens", placeholder: "Tidigare ägare, inköpsplats eller historia", text: $provenance)
                         field("Inköpspris i kronor", placeholder: "Lämna tomt om okänt", text: $purchasePrice)
                             .keyboardType(.decimalPad)
                         if !purchasePrice.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
