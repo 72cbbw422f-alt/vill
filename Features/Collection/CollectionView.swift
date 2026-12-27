@@ -29,6 +29,34 @@ struct CollectionView: View {
         }
     }
 
+    private var emptyResultsTitle: String {
+        if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "Inga föremål matchar sökningen"
+        }
+        switch collectionFilter {
+        case .all:
+            return "Inga föremål hittades"
+        case .withEvidence:
+            return "Inga föremål har prisunderlag ännu"
+        case .needsDetails:
+            return "Inga föremål behöver kompletteras"
+        }
+    }
+
+    private var emptyResultsMessage: String {
+        if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "Prova ett annat namn, en tillverkare, ett material eller en märkning."
+        }
+        switch collectionFilter {
+        case .all:
+            return "Kontrollera samlingen eller lägg till ett nytt föremål från skannern."
+        case .withEvidence:
+            return "Lägg till en dokumenterad prisreferens i ett föremåls detaljvy."
+        case .needsDetails:
+            return "Alla föremål har redan de grunduppgifter som filtret kontrollerar."
+        }
+    }
+
     private var estimatedItemCount: Int {
         collection.items.filter {
             !$0.valuationLow.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -150,15 +178,25 @@ struct CollectionView: View {
 
                             if sortedItems.isEmpty {
                                 VStack(spacing: 9) {
-                                    Image(systemName: "magnifyingglass")
+                                    Image(systemName: searchText.isEmpty ? "line.3.horizontal.decrease.circle" : "magnifyingglass")
                                         .font(.title2)
                                         .foregroundStyle(AntiqueTheme.brass)
-                                    Text("Inga föremål matchar sökningen")
+                                    Text(emptyResultsTitle)
                                         .font(AntiqueTheme.title(19))
                                         .foregroundStyle(AntiqueTheme.forest)
-                                    Text("Prova ett annat namn, material eller en märkning.")
+                                    Text(emptyResultsMessage)
                                         .font(.system(size: 12, design: .serif))
                                         .foregroundStyle(AntiqueTheme.mutedInk)
+                                        .multilineTextAlignment(.center)
+                                    if !searchText.isEmpty || collectionFilter != .all {
+                                        Button("Rensa sökning och filter") {
+                                            searchText = ""
+                                            collectionFilter = .all
+                                        }
+                                        .font(.system(size: 12, weight: .medium, design: .serif))
+                                        .foregroundStyle(AntiqueTheme.forest)
+                                        .padding(.top, 3)
+                                    }
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(22)
