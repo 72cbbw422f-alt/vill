@@ -683,7 +683,7 @@ struct ScannerView: View {
                 throw MetSearchError.invalidResponse
             }
             let search = try JSONDecoder().decode(MetSearchResponse.self, from: searchData)
-            let ids = Array((search.objectIDs ?? []).prefix(5))
+            let ids = Array((search.objectIDs ?? []).prefix(20))
             guard !ids.isEmpty else {
                 museumSearchError = "Inga träffar hittades. Prova ett annat namn, material eller en engelsk sökterm."
                 return
@@ -691,6 +691,7 @@ struct ScannerView: View {
 
             var found: [MetMuseumObject] = []
             for id in ids {
+                if found.count >= 5 { break }
                 guard let url = URL(string: "https://collectionapi.metmuseum.org/public/collection/v1/objects/\(id)") else { continue }
                 do {
                     var objectRequest = URLRequest(url: url)
