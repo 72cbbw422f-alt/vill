@@ -35,29 +35,28 @@ struct ScannerView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(spacing: 22) {
-                        Text("KURIOSA  •  KONST  •  ANTIKVITETER")
-                            .font(.system(size: 10, weight: .semibold, design: .serif))
-                            .tracking(1.8)
-                            .foregroundStyle(AntiqueTheme.brass)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 14)
-
-                        VStack(spacing: 8) {
-                            Text("Föremålets berättelse")
-                                .font(AntiqueTheme.title(30))
+                        VStack(alignment: .leading, spacing: 7) {
+                            Text("FÖREMÅLSSTUDION")
+                                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                                .tracking(2)
+                                .foregroundStyle(AntiqueTheme.brass)
+                            Text("Se närmare.\nUpptäck mer.")
+                                .font(AntiqueTheme.title(34))
                                 .foregroundStyle(AntiqueTheme.forest)
-                            Text("Börja med en tydlig bild i dagsljus.")
-                                .font(.system(size: 15, design: .serif))
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text("En bra undersökning börjar med detaljerna.")
+                                .font(.system(size: 14, design: .rounded))
                                 .foregroundStyle(AntiqueTheme.mutedInk)
                         }
-                        .padding(.top, 24)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 16)
 
                         ZStack {
-                            RoundedRectangle(cornerRadius: 5)
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 .fill(AntiqueTheme.parchment)
                                 .overlay {
-                                    RoundedRectangle(cornerRadius: 5)
-                                        .stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1)
+                                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                        .stroke(AntiqueTheme.brass.opacity(0.38), lineWidth: 1)
                                 }
                             if let image {
                                 Image(uiImage: image)
@@ -82,7 +81,9 @@ struct ScannerView: View {
                                 .foregroundStyle(AntiqueTheme.walnut.opacity(0.75))
                             }
                         }
-                        .frame(height: 300)
+                        .frame(height: 310)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .shadow(color: AntiqueTheme.forest.opacity(0.08), radius: 14, x: 0, y: 7)
 
                         VStack(spacing: 12) {
                             if UIImagePickerController.isSourceTypeAvailable(.camera) {
@@ -95,7 +96,7 @@ struct ScannerView: View {
                                         .frame(maxWidth: .infinity)
                                         .padding(16)
                                         .background(AntiqueTheme.forest)
-                                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                                        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                                 }
                             } else {
                                 Label("Kamera är inte tillgänglig på den här enheten", systemImage: "camera.slash")
