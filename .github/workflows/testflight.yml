@@ -129,4 +129,4 @@ jobs:
           KEYCHAIN_PATH="$RUNNER_TEMP/antikspanaren-signing.keychain-db"
           security delete-keychain "$KEYCHAIN_PATH" || true
           rm -f "$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/app-store.mobileprovision"
-          rm -f "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID:-}.p8"
+          rm -rf "$HOME/.appstoreconnect/private_keys"
