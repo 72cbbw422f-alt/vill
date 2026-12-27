@@ -76,10 +76,10 @@ struct CollectionView: View {
                     emptyState
                 } else {
                     ScrollView(showsIndicators: false) {
-                        VStack(alignment: .leading, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 20) {
                             VStack(alignment: .leading, spacing: 5) {
                                 Text("Din samling")
-                                    .font(AntiqueTheme.title(31))
+                                    .font(AntiqueTheme.title(34))
                                     .foregroundStyle(AntiqueTheme.forest)
                                 Text("\(collection.items.count) sparade föremål")
                                     .font(.system(size: 13, design: .serif))
@@ -107,8 +107,9 @@ struct CollectionView: View {
                                 }
                             }
                             .padding(12)
-                            .background(AntiqueTheme.parchment)
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.55), lineWidth: 1))
+                            .background(AntiqueTheme.paper)
+                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
 
                             Picker("Visa samlingen", selection: $collectionFilter) {
                                 ForEach(CollectionFilter.allCases) { option in
@@ -214,8 +215,9 @@ struct CollectionView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(AntiqueTheme.parchment.opacity(0.72))
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.35), lineWidth: 1))
+        .background(AntiqueTheme.paper.opacity(0.9))
+        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.25), lineWidth: 1))
     }
 
     private func itemRow(_ item: SavedAntique) -> some View {
@@ -232,7 +234,8 @@ struct CollectionView: View {
             }
             .frame(width: 104, height: 112)
             .clipped()
-            .overlay(Rectangle().stroke(AntiqueTheme.brass.opacity(0.5), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.35), lineWidth: 1))
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(item.title)
