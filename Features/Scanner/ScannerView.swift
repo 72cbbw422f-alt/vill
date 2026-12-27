@@ -161,7 +161,7 @@ struct ScannerView: View {
                                         } else {
                                             Image(systemName: "text.viewfinder")
                                         }
-                                        Text(isRecognizingText ? "Analyserar bilden …" : "Analysera bild lokalt")
+                                        Text(isRecognizingText ? "Analyserar föremålet …" : "Analysera föremålet")
                                     }
                                     .font(.system(size: 16, weight: .medium, design: .serif))
                                     .foregroundStyle(AntiqueTheme.parchment)
@@ -375,7 +375,7 @@ struct ScannerView: View {
     }
 
     private func compareWithCollection() {
-        guard let image, let queryCGImage = image.cgImage else { return }
+        guard let image, let queryCGImage = Self.analysisCGImage(for: image) else { return }
         let generation = scanGeneration
         // Compare every saved photo, not only the cover image. Keep the
         // best visual distance per collection item so objects with several
@@ -397,13 +397,13 @@ struct ScannerView: View {
             let queryRequest = VNGenerateImageFeaturePrintRequest()
             queryRequest.imageCropAndScaleOption = .centerCrop
             do {
-                try VNImageRequestHandler(cgImage: queryCGImage, orientation: CGImagePropertyOrientation(image.imageOrientation)).perform([queryRequest])
+                try VNImageRequestHandler(cgImage: queryCGImage, orientation: .up).perform([queryRequest])
                 guard let queryPrint = queryRequest.results?.first else { throw NSError(domain: "Antikspanaren", code: 1) }
                 for (itemID, title, candidate) in candidates {
-                    guard let cgImage = candidate.cgImage else { continue }
+                    guard let cgImage = Self.analysisCGImage(for: candidate) else { continue }
                     let request = VNGenerateImageFeaturePrintRequest()
                     request.imageCropAndScaleOption = .centerCrop
-                    try VNImageRequestHandler(cgImage: cgImage, orientation: CGImagePropertyOrientation(candidate.imageOrientation)).perform([request])
+                    try VNImageRequestHandler(cgImage: cgImage, orientation: .up).perform([request])
                     guard let candidatePrint = request.results?.first else { continue }
                     var distance: Float = 0
                     try queryPrint.computeDistance(&distance, to: candidatePrint)
@@ -966,12 +966,13 @@ struct ScannerView: View {
     }
 
     private func recognizeText() {
-        guard let image, let cgImage = image.cgImage else {
-            recognitionError = "Bilden kunde inte läsas. Prova att välja eller ta en ny bild."
+        guard let image, let cgImage = Self.analysisCGImage(for: image) else {
+            recognitionError = "Bilden kunde inte förberedas för analys. Prova att välja eller ta en ny bild."
             return
         }
 
-        let cgOrientation = Self.visionOrientation(for: image.imageOrientation)
+        // analysisCGImage normalizes orientation and limits image dimensions,
+        // so Vision receives the same upright pixel data from camera and PhotosPicker.
         let generation = scanGeneration
         isRecognizingText = true
         recognitionError = nil
@@ -1006,7 +1007,7 @@ struct ScannerView: View {
             let classification = VNClassifyImageRequest()
 
             do {
-                let handler = VNImageRequestHandler(cgImage: cgImage, orientation: cgOrientation)
+                let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up)
                 try handler.perform([readingRequest, markingRequest, baseMarkingRequest, classification])
                 // General descriptive OCR is filtered more strictly to reduce
                 // stray background text in the report. The raw marking passes remain
@@ -1057,6 +1058,29 @@ struct ScannerView: View {
                 }
             }
         }
+    }
+
+    /// Prepare a predictable image for Vision. UIImage.cgImage can be nil for
+    /// CI-backed or otherwise lazily decoded images, and camera/Photos images may
+    /// carry orientation metadata. Rendering once also caps memory use for large photos.
+    private static func analysisCGImage(for image: UIImage) -> CGImage? {
+        let sourceSize = image.size
+        guard sourceSize.width > 0, sourceSize.height > 0 else { return nil }
+
+        let longestSide = max(sourceSize.width, sourceSize.height)
+        let scale = min(1, 2400 / longestSide)
+        let targetSize = CGSize(
+            width: max(1, (sourceSize.width * scale).rounded()),
+            height: max(1, (sourceSize.height * scale).rounded())
+        )
+
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: targetSize, format: format)
+        return renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: targetSize))
+        }.cgImage
     }
 
     private static func uniqueOCRLines(_ lines: [String]) -> [String] {
