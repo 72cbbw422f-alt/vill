@@ -701,7 +701,7 @@ struct ScannerView: View {
                     guard let http = response as? HTTPURLResponse,
                           (200..<300).contains(http.statusCode) else { continue }
                     let object = try JSONDecoder().decode(MetMuseumObject.self, from: data)
-                    if object.isPublicDomain { found.append(object) }
+                    if object.isPublicDomain && !object.primaryImage.isEmpty { found.append(object) }
                 } catch {
                     continue
                 }
