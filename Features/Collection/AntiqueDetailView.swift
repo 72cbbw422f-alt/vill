@@ -479,9 +479,10 @@ struct AntiqueDetailView: View {
                 .foregroundStyle(AntiqueTheme.forest)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(11)
-        .background(AntiqueTheme.parchment.opacity(0.75))
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.35), lineWidth: 1))
+        .padding(13)
+        .background(AntiqueTheme.parchment.opacity(0.68))
+        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.26), lineWidth: 1))
     }
 
     private func evidenceMeaning(_ kind: SavedPriceEvidence.EvidenceKind) -> String {
@@ -527,13 +528,21 @@ struct AntiqueDetailView: View {
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(AntiqueTheme.title(22))
-                .foregroundStyle(AntiqueTheme.forest)
-            BrassDivider()
+        VStack(alignment: .leading, spacing: 13) {
+            HStack(spacing: 9) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(AntiqueTheme.brass)
+                    .frame(width: 3, height: 22)
+                Text(title)
+                    .font(AntiqueTheme.title(21))
+                    .foregroundStyle(AntiqueTheme.forest)
+            }
             content()
         }
+        .padding(16)
+        .background(AntiqueTheme.paper.opacity(0.88))
+        .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.24), lineWidth: 1))
     }
 
     private func editField(_ title: String, text: Binding<String>) -> some View {
@@ -543,9 +552,9 @@ struct AntiqueDetailView: View {
                 .foregroundStyle(AntiqueTheme.walnut)
             TextField(title, text: text)
                 .font(.system(size: 14, design: .serif))
-                .padding(11)
-                .background(AntiqueTheme.parchment.opacity(0.65))
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(AntiqueTheme.brass.opacity(0.4)))
+                .padding(12)
+                .background(AntiqueTheme.parchment.opacity(0.55), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
         }
     }
 
