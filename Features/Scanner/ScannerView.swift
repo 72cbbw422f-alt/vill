@@ -1029,6 +1029,25 @@ struct ScannerView: View {
             markingRequest.recognitionLevel = .accurate
             markingRequest.usesLanguageCorrection = false
             markingRequest.recognitionLanguages = ["sv-SE", "en-US"]
+            markingRequest.minimumTextHeight = 0.004
+
+            // Help Vision retain specialist names and common maker terms that
+            // are easily misread on small, worn or stylized factory marks.
+            let makerVocabulary = [
+                "Rörstrand", "Gustavsberg", "Gefle", "Upsala-Ekeby", "Höganäs",
+                "Jie Gantofta", "Nittsjö", "Bo Fajans", "Kosta Boda", "Orrefors",
+                "Skruf", "Målerås", "Iittala", "Nuutajärvi", "Riihimäen Lasi",
+                "Arabia", "Royal Copenhagen", "Bing & Grøndahl", "Holmegaard",
+                "Stig Lindberg", "Lisa Larson", "Berndt Friberg", "Gunnar Nylund",
+                "Wilhelm Kåge", "Arthur Percy", "Vicke Lindstrand", "Sven Palmqvist",
+                "Edvin Öhrström", "Carl-Harry Stålhane", "Marianne Westman",
+                "Hertha Bengtson", "Signe Persson-Melin", "Per Lütken", "Jacob E. Bang",
+                "Bjørn Wiinblad", "Axel Salto", "Pukeberg", "Lindshammar",
+                "Flygsfors", "Reijmyre", "Gullaskruf", "Made in Sweden",
+                "Made in Finland", "Sweden", "Finland", "Denmark", "Sterling",
+                "925", "830", "830S", "kattfot"
+            ]
+            markingRequest.customWords = makerVocabulary
 
             // A dedicated lower-image pass helps capture maker marks commonly
             // placed on the foot, base or reverse of ceramics and glass.
@@ -1036,7 +1055,9 @@ struct ScannerView: View {
             baseMarkingRequest.recognitionLevel = .accurate
             baseMarkingRequest.usesLanguageCorrection = false
             baseMarkingRequest.recognitionLanguages = ["sv-SE", "en-US"]
-            baseMarkingRequest.regionOfInterest = CGRect(x: 0, y: 0, width: 1, height: 0.48)
+            baseMarkingRequest.minimumTextHeight = 0.003
+            baseMarkingRequest.customWords = makerVocabulary
+            baseMarkingRequest.regionOfInterest = CGRect(x: 0, y: 0, width: 1, height: 0.58)
 
             let classification = VNClassifyImageRequest()
 
