@@ -1269,10 +1269,11 @@ private struct SaveAntiqueSheet: View {
                                 .font(.system(size: 13, weight: .medium, design: .serif))
                                 .foregroundStyle(AntiqueTheme.walnut)
                             TextField("Skick, mått, stämplar, var du hittade föremålet …", text: $notes, axis: .vertical)
+                                .font(.system(size: 14, design: .serif))
                                 .lineLimit(3...5)
                                 .padding(12)
-                                .background(AntiqueTheme.parchment.opacity(0.7))
-                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
+                                .background(AntiqueTheme.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.34), lineWidth: 1))
                         }
                         if !recognizedText.isEmpty {
                             Text("Den avlästa texten läggs till automatiskt i anteckningarna när föremålet sparas.")
@@ -1289,8 +1290,9 @@ private struct SaveAntiqueSheet: View {
                                     .foregroundStyle(AntiqueTheme.mutedInk)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(12)
-                            .background(AntiqueTheme.parchment)
+                            .padding(14)
+                            .background(AntiqueTheme.parchment.opacity(0.72), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
                         }
                         if let errorMessage {
                             Text(errorMessage).font(.system(size: 13, design: .serif)).foregroundStyle(.red)
@@ -1324,9 +1326,10 @@ private struct SaveAntiqueSheet: View {
                 .font(.system(size: 13, weight: .medium, design: .serif))
                 .foregroundStyle(AntiqueTheme.walnut)
             TextField(placeholder, text: text)
+                .font(.system(size: 14, design: .serif))
                 .padding(12)
-                .background(AntiqueTheme.parchment.opacity(0.7))
-                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .background(AntiqueTheme.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.34), lineWidth: 1))
         }
     }
 
@@ -1336,10 +1339,11 @@ private struct SaveAntiqueSheet: View {
                 .font(.system(size: 13, weight: .medium, design: .serif))
                 .foregroundStyle(AntiqueTheme.walnut)
             TextField(placeholder, text: text, axis: .vertical)
+                .font(.system(size: 14, design: .serif))
                 .lineLimit(2...5)
                 .padding(12)
-                .background(AntiqueTheme.parchment.opacity(0.7))
-                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .background(AntiqueTheme.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.34), lineWidth: 1))
         }
     }
 
