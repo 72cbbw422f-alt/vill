@@ -642,17 +642,21 @@ struct ScannerView: View {
         }
 
         do {
-            var components = URLComponents(string: "https://collectionapi.metmuseum.org/public/collection/v1.1/search")!
+            var components = URLComponents(string: "https://collectionapi.metmuseum.org/public/collection/v1/search")!
             components.queryItems = [
                 URLQueryItem(name: "q", value: term),
                 URLQueryItem(name: "hasImages", value: "true"),
-                URLQueryItem(name: "isPublicDomain", value: "true"),
-                URLQueryItem(name: "limit", value: "20"),
-                URLQueryItem(name: "offset", value: "0")
+                URLQueryItem(name: "isPublicDomain", value: "true")
             ]
             guard let searchURL = components.url else { throw MetSearchError.invalidURL }
-            let (searchData, _) = try await URLSession.shared.data(from: searchURL)
+            var searchRequest = URLRequest(url: searchURL)
+            searchRequest.timeoutInterval = 20
+            let (searchData, searchResponse) = try await URLSession.shared.data(for: searchRequest)
             guard generation == scanGeneration else { return }
+            guard let searchHTTP = searchResponse as? HTTPURLResponse,
+                  (200..<300).contains(searchHTTP.statusCode) else {
+                throw MetSearchError.invalidResponse
+            }
             let search = try JSONDecoder().decode(MetSearchResponse.self, from: searchData)
             let ids = Array((search.objectIDs ?? []).prefix(5))
             guard !ids.isEmpty else {
@@ -664,8 +668,12 @@ struct ScannerView: View {
             for id in ids {
                 guard let url = URL(string: "https://collectionapi.metmuseum.org/public/collection/v1/objects/\(id)") else { continue }
                 do {
-                    let (data, _) = try await URLSession.shared.data(from: url)
+                    var objectRequest = URLRequest(url: url)
+                    objectRequest.timeoutInterval = 20
+                    let (data, response) = try await URLSession.shared.data(for: objectRequest)
                     guard generation == scanGeneration else { return }
+                    guard let http = response as? HTTPURLResponse,
+                          (200..<300).contains(http.statusCode) else { continue }
                     let object = try JSONDecoder().decode(MetMuseumObject.self, from: data)
                     if object.isPublicDomain { found.append(object) }
                 } catch {
@@ -1326,11 +1334,30 @@ private struct MetMuseumObject: Decodable, Identifiable {
     let department: String
     let objectURL: String
     let isPublicDomain: Bool
+
     var id: Int { objectID }
+
+    private enum CodingKeys: String, CodingKey {
+        case objectID, title, artistDisplayName, objectDate, medium
+        case department, objectURL, isPublicDomain
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        objectID = try values.decode(Int.self, forKey: .objectID)
+        title = try values.decodeIfPresent(String.self, forKey: .title) ?? ""
+        artistDisplayName = try values.decodeIfPresent(String.self, forKey: .artistDisplayName) ?? ""
+        objectDate = try values.decodeIfPresent(String.self, forKey: .objectDate) ?? ""
+        medium = try values.decodeIfPresent(String.self, forKey: .medium) ?? ""
+        department = try values.decodeIfPresent(String.self, forKey: .department) ?? ""
+        objectURL = try values.decodeIfPresent(String.self, forKey: .objectURL) ?? ""
+        isPublicDomain = try values.decodeIfPresent(Bool.self, forKey: .isPublicDomain) ?? false
+    }
 }
 
 private enum MetSearchError: Error {
     case invalidURL
+    case invalidResponse
 }
 
 private enum PhotoLoadError: Error {
