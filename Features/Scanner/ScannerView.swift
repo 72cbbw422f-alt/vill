@@ -642,11 +642,12 @@ struct ScannerView: View {
         }
 
         do {
-            var components = URLComponents(string: "https://collectionapi.metmuseum.org/public/collection/v1/search")!
+            var components = URLComponents(string: "https://collectionapi.metmuseum.org/public/collection/v1.1/search")!
             components.queryItems = [
                 URLQueryItem(name: "q", value: term),
                 URLQueryItem(name: "hasImages", value: "true"),
-                URLQueryItem(name: "isPublicDomain", value: "true")
+                URLQueryItem(name: "offset", value: "0"),
+                URLQueryItem(name: "limit", value: "20")
             ]
             guard let searchURL = components.url else { throw MetSearchError.invalidURL }
             var searchRequest = URLRequest(url: searchURL)
