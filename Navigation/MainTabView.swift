@@ -31,6 +31,6 @@ struct MainTabView: View {
         // material lets scrolling report text show through the floating bar.
         .toolbarBackground(AntiqueTheme.paper, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
-        .tint(AntiqueTheme.brass)
+        .tint(AntiqueTheme.forest)
     }
 }

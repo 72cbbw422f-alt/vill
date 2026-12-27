@@ -137,30 +137,56 @@ struct AntiqueDetailView: View {
 
     @MainActor
     private func importSelectedImages(_ photos: [PhotosPickerItem], generation: UUID) async {
+        var failedImports = 0
+        var firstFailure: String?
+
         for photo in photos {
             guard generation == imageImportGeneration else { return }
-            guard let data = try? await photo.loadTransferable(type: Data.self),
-                  generation == imageImportGeneration,
-                  let image = UIImage(data: data) else { continue }
+
             do {
-                try collection.addImage(image, to: item.id)
-                refreshItemFromCollection()
+                guard let data = try await photo.loadTransferable(type: Data.self),
+                      let image = UIImage(data: data) else {
+                    failedImports += 1
+                    firstFailure = firstFailure ?? "En vald fil innehöll ingen läsbar bild."
+                    continue
+                }
+                guard generation == imageImportGeneration else { return }
+
+                do {
+                    try collection.addImage(image, to: item.id)
+                    refreshImageReferencesFromCollection()
+                } catch {
+                    failedImports += 1
+                    firstFailure = firstFailure ?? error.localizedDescription
+                }
             } catch {
-                message = error.localizedDescription
+                failedImports += 1
+                firstFailure = firstFailure ?? error.localizedDescription
             }
         }
+
         // An older import must not clear a newer selection in the picker.
         if generation == imageImportGeneration {
             selectedImages = []
+            if failedImports == photos.count, failedImports > 0 {
+                message = "Ingen av de valda bilderna kunde läggas till. \(firstFailure ?? "Kontrollera bildfilerna och försök igen.")"
+            } else if failedImports > 0 {
+                message = "\(failedImports) av \(photos.count) bilder kunde inte läggas till. \(firstFailure ?? "Kontrollera bildfilerna.")"
+            } else if !photos.isEmpty {
+                message = photos.count == 1 ? "Bilden har lagts till." : "\(photos.count) bilder har lagts till."
+            }
         }
     }
 
-    private func refreshItemFromCollection() {
+    private func refreshImageReferencesFromCollection() {
+        // Keep unsaved metadata edits in the form. Adding an image changes only
+        // the persisted image references, so do not replace the entire draft item.
         let currentID = item.id
         if let refreshedItem = collection.items.first(where: { candidate in
             candidate.id == currentID
         }) {
-            item = refreshedItem
+            item.imageFileName = refreshedItem.imageFileName
+            item.additionalImageFileNames = refreshedItem.additionalImageFileNames
         }
     }
 
@@ -213,9 +239,10 @@ struct AntiqueDetailView: View {
             }
             .font(.system(size: 11, design: .serif))
         }
-        .padding(14)
-        .background(AntiqueTheme.parchment)
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.55), lineWidth: 1))
+        .padding(16)
+        .background(AntiqueTheme.paper.opacity(0.92))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.30), lineWidth: 1))
     }
 
     private var imageGallery: some View {
@@ -228,8 +255,9 @@ struct AntiqueDetailView: View {
                                 Image(uiImage: image)
                                     .resizable()
                                     .scaledToFit()
-                                    .frame(width: 270, height: 250)
+                                    .frame(width: 286, height: 260)
                                     .background(AntiqueTheme.parchment)
+                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             } else {
                                 ZStack {
                                     AntiqueTheme.parchment
@@ -237,7 +265,8 @@ struct AntiqueDetailView: View {
                                         .font(.largeTitle)
                                         .foregroundStyle(AntiqueTheme.brass)
                                 }
-                                .frame(width: 270, height: 250)
+                                .frame(width: 286, height: 260)
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             }
                         }
                         .overlay(alignment: .topTrailing) {
@@ -263,7 +292,7 @@ struct AntiqueDetailView: View {
                                     .padding(9)
                             }
                         }
-                        .overlay(Rectangle().stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.32), lineWidth: 1))
                     }
                 }
             }
@@ -293,7 +322,7 @@ struct AntiqueDetailView: View {
                 .frame(maxWidth: .infinity)
                 .padding(15)
                 .background(AntiqueTheme.forest)
-                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
         }
         .disabled(!pricesAreValid)
         .padding(.top, 4)
@@ -302,8 +331,11 @@ struct AntiqueDetailView: View {
 
     private var valuationSection: some View {
         section("Värderingsunderlag") {
-            Text("Egen uppskattning – inte en automatisk marknadsvärdering.")
-                .font(.system(size: 12, design: .serif))
+            Label("Egen uppskattning", systemImage: "scale.3d")
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(AntiqueTheme.forest)
+            Text("Inte en automatisk marknadsvärdering. Dokumentera alltid vad uppskattningen bygger på.")
+                .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(AntiqueTheme.mutedInk)
             editField("Lägre värde (kr)", text: $item.valuationLow)
                 .keyboardType(.decimalPad)
@@ -393,7 +425,11 @@ struct AntiqueDetailView: View {
                                 .foregroundStyle(AntiqueTheme.mutedInk)
                         }
                     }
-                    .padding(.vertical, 8)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(AntiqueTheme.parchment.opacity(0.52))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.24), lineWidth: 1))
                     .onTapGesture {
                         evidenceToEdit = evidence
                     }
@@ -450,9 +486,10 @@ struct AntiqueDetailView: View {
                 .foregroundStyle(AntiqueTheme.forest)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(11)
-        .background(AntiqueTheme.parchment.opacity(0.75))
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.35), lineWidth: 1))
+        .padding(13)
+        .background(AntiqueTheme.parchment.opacity(0.68))
+        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.26), lineWidth: 1))
     }
 
     private func evidenceMeaning(_ kind: SavedPriceEvidence.EvidenceKind) -> String {
@@ -498,13 +535,21 @@ struct AntiqueDetailView: View {
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(AntiqueTheme.title(22))
-                .foregroundStyle(AntiqueTheme.forest)
-            BrassDivider()
+        VStack(alignment: .leading, spacing: 13) {
+            HStack(spacing: 9) {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(AntiqueTheme.brass)
+                    .frame(width: 3, height: 22)
+                Text(title)
+                    .font(AntiqueTheme.title(21))
+                    .foregroundStyle(AntiqueTheme.forest)
+            }
             content()
         }
+        .padding(16)
+        .background(AntiqueTheme.paper.opacity(0.88))
+        .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.24), lineWidth: 1))
     }
 
     private func editField(_ title: String, text: Binding<String>) -> some View {
@@ -514,9 +559,9 @@ struct AntiqueDetailView: View {
                 .foregroundStyle(AntiqueTheme.walnut)
             TextField(title, text: text)
                 .font(.system(size: 14, design: .serif))
-                .padding(11)
-                .background(AntiqueTheme.parchment.opacity(0.65))
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(AntiqueTheme.brass.opacity(0.4)))
+                .padding(12)
+                .background(AntiqueTheme.parchment.opacity(0.55), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
         }
     }
 
@@ -528,9 +573,9 @@ struct AntiqueDetailView: View {
             TextField(hint, text: text, axis: .vertical)
                 .font(.system(size: 14, design: .serif))
                 .lineLimit(3...6)
-                .padding(11)
-                .background(AntiqueTheme.parchment.opacity(0.65))
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(AntiqueTheme.brass.opacity(0.4)))
+                .padding(12)
+                .background(AntiqueTheme.parchment.opacity(0.62), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
         }
     }
 
@@ -554,9 +599,7 @@ struct AntiqueDetailView: View {
     private func removePhoto(_ filename: String) {
         do {
             try collection.removeAdditionalImage(filename, from: item.id)
-            if let refreshed = collection.items.first(where: { $0.id == item.id }) {
-                item = refreshed
-            }
+            refreshImageReferencesFromCollection()
             message = "Bilden har tagits bort."
         } catch {
             message = error.localizedDescription
@@ -667,9 +710,11 @@ private struct AddEvidenceSheet: View {
                                 .font(.system(size: 12, weight: .medium, design: .serif))
                                 .foregroundStyle(AntiqueTheme.walnut)
                             TextField("Övriga uppgifter om försäljningen …", text: $notes, axis: .vertical)
+                                .font(.system(size: 14, design: .serif))
                                 .lineLimit(2...4)
-                                .padding(11)
-                                .background(AntiqueTheme.parchment.opacity(0.7))
+                                .padding(12)
+                                .background(AntiqueTheme.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
                         }
                         Text("Ett begärt pris är inte samma sak som ett faktiskt försäljningspris. Välj rätt kategori.")
                             .font(.system(size: 12, design: .serif))
@@ -742,8 +787,10 @@ private struct AddEvidenceSheet: View {
                 .font(.system(size: 12, weight: .medium, design: .serif))
                 .foregroundStyle(AntiqueTheme.walnut)
             TextField(title, text: text)
-                .padding(11)
-                .background(AntiqueTheme.parchment.opacity(0.7))
+                .font(.system(size: 14, design: .serif))
+                .padding(12)
+                .background(AntiqueTheme.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
         }
     }
 }
@@ -788,19 +835,36 @@ private enum AntiqueCatalogPDF {
             ("ANTECKNINGAR", item.notes)
         ]
         for evidence in item.evidence {
-            let date = evidence.date.map { $0.formatted(date: .numeric, time: .omitted) } ?? "Datum saknas"
-            let details = [
-                "Källa: " + evidence.sourceName,
-                "Prisuppgift: " + evidence.amount + " kr",
-                "Datum: " + date,
-                evidence.itemCondition.map { "Skick: " + $0 } ?? "",
-                evidence.modelDetails.map { "Modell / utförande: " + $0 } ?? "",
-                evidence.comparabilityNotes.map { "Jämförbarhet: " + $0 } ?? "",
-                evidence.url.isEmpty ? "" : "Källänk: " + evidence.url,
-                evidence.notes.isEmpty ? "" : "Övriga anteckningar: " + evidence.notes
+            let dateText: String
+            if let evidenceDate = evidence.date {
+                dateText = evidenceDate.formatted(date: .numeric, time: .omitted)
+            } else {
+                dateText = "Datum saknas"
+            }
+
+            var detailLines: [String] = [
+                "Källa: \(evidence.sourceName)",
+                "Prisuppgift: \(evidence.amount) kr",
+                "Datum: \(dateText)"
             ]
-                .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-                .joined(separator: "\n")
+
+            if let condition = evidence.itemCondition, !condition.isEmpty {
+                detailLines.append("Skick: \(condition)")
+            }
+            if let modelDetails = evidence.modelDetails, !modelDetails.isEmpty {
+                detailLines.append("Modell / utförande: \(modelDetails)")
+            }
+            if let comparabilityNotes = evidence.comparabilityNotes, !comparabilityNotes.isEmpty {
+                detailLines.append("Jämförbarhet: \(comparabilityNotes)")
+            }
+            if !evidence.url.isEmpty {
+                detailLines.append("Källänk: \(evidence.url)")
+            }
+            if !evidence.notes.isEmpty {
+                detailLines.append("Övriga anteckningar: \(evidence.notes)")
+            }
+
+            let details = detailLines.joined(separator: "\n")
             sections.append((evidence.kind.title.uppercased(), details))
         }
         sections = sections.filter { !$0.1.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }

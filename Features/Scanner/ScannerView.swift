@@ -35,29 +35,28 @@ struct ScannerView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(spacing: 22) {
-                        Text("KURIOSA  •  KONST  •  ANTIKVITETER")
-                            .font(.system(size: 10, weight: .semibold, design: .serif))
-                            .tracking(1.8)
-                            .foregroundStyle(AntiqueTheme.brass)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 14)
-
-                        VStack(spacing: 8) {
-                            Text("Föremålets berättelse")
-                                .font(AntiqueTheme.title(30))
+                        VStack(alignment: .leading, spacing: 7) {
+                            Text("FÖREMÅLSSTUDION")
+                                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                                .tracking(2)
+                                .foregroundStyle(AntiqueTheme.brass)
+                            Text("Se närmare.\nUpptäck mer.")
+                                .font(AntiqueTheme.title(34))
                                 .foregroundStyle(AntiqueTheme.forest)
-                            Text("Börja med en tydlig bild i dagsljus.")
-                                .font(.system(size: 15, design: .serif))
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text("En bra undersökning börjar med detaljerna.")
+                                .font(.system(size: 14, design: .rounded))
                                 .foregroundStyle(AntiqueTheme.mutedInk)
                         }
-                        .padding(.top, 24)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 16)
 
                         ZStack {
-                            RoundedRectangle(cornerRadius: 5)
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 .fill(AntiqueTheme.parchment)
                                 .overlay {
-                                    RoundedRectangle(cornerRadius: 5)
-                                        .stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1)
+                                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                        .stroke(AntiqueTheme.brass.opacity(0.38), lineWidth: 1)
                                 }
                             if let image {
                                 Image(uiImage: image)
@@ -82,12 +81,14 @@ struct ScannerView: View {
                                 .foregroundStyle(AntiqueTheme.walnut.opacity(0.75))
                             }
                         }
-                        .frame(height: 300)
+                        .frame(height: 310)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .shadow(color: AntiqueTheme.forest.opacity(0.08), radius: 14, x: 0, y: 7)
 
                         VStack(spacing: 12) {
                             if UIImagePickerController.isSourceTypeAvailable(.camera) {
                                 Button {
-                                    showingCamera = true
+                                    openCamera()
                                 } label: {
                                     Label("Ta ett foto", systemImage: "camera")
                                         .font(.system(size: 16, weight: .medium, design: .serif))
@@ -95,7 +96,7 @@ struct ScannerView: View {
                                         .frame(maxWidth: .infinity)
                                         .padding(16)
                                         .background(AntiqueTheme.forest)
-                                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                                        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                                 }
                             } else {
                                 Label("Kamera är inte tillgänglig på den här enheten", systemImage: "camera.slash")
@@ -113,12 +114,20 @@ struct ScannerView: View {
                                     .padding(15)
                                     .background(AntiqueTheme.parchment)
                                     .overlay {
-                                        RoundedRectangle(cornerRadius: 5)
+                                        RoundedRectangle(cornerRadius: 13, style: .continuous)
                                             .stroke(AntiqueTheme.brass, lineWidth: 1)
                                     }
-                                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                             }
                             .onChange(of: selectedPhoto) { _, item in
+                                // Clearing the picker selection is also used when the
+                                // camera is opened. It must not clear a camera image
+                                // that may already have been captured.
+                                guard let item else {
+                                    isLoadingPhoto = false
+                                    return
+                                }
+
                                 // Clear the previous photo immediately. If loading the
                                 // new selection fails, the old object must not remain
                                 // on screen and be mistaken for the newly selected one.
@@ -127,10 +136,6 @@ struct ScannerView: View {
                                 photoLoadError = nil
                                 image = nil
                                 resetScanResults()
-                                guard let item else {
-                                    isLoadingPhoto = false
-                                    return
-                                }
                                 isLoadingPhoto = true
                                 Task {
                                     do {
@@ -157,14 +162,14 @@ struct ScannerView: View {
                                         } else {
                                             Image(systemName: "text.viewfinder")
                                         }
-                                        Text(isRecognizingText ? "Analyserar bilden …" : "Analysera bild lokalt")
+                                        Text(isRecognizingText ? "Analyserar föremålet …" : "Analysera föremålet")
                                     }
                                     .font(.system(size: 16, weight: .medium, design: .serif))
                                     .foregroundStyle(AntiqueTheme.parchment)
                                     .frame(maxWidth: .infinity)
                                     .padding(15)
-                                    .background(AntiqueTheme.walnut)
-                                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                                    .background(AntiqueTheme.forest)
+                                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                                 }
                                 .disabled(isRecognizingText)
 
@@ -178,7 +183,7 @@ struct ScannerView: View {
                                         .padding(15)
                                         .background(AntiqueTheme.parchment.opacity(0.7))
                                         .overlay {
-                                            RoundedRectangle(cornerRadius: 5)
+                                            RoundedRectangle(cornerRadius: 13, style: .continuous)
                                                 .stroke(AntiqueTheme.brass, lineWidth: 1)
                                         }
                                 }
@@ -219,8 +224,9 @@ struct ScannerView: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(15)
-                            .background(AntiqueTheme.parchment.opacity(0.8))
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                            .background(AntiqueTheme.paper.opacity(0.9))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
                         }
 
                         if !recognizedText.isEmpty {
@@ -239,8 +245,9 @@ struct ScannerView: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(15)
-                            .background(AntiqueTheme.parchment.opacity(0.8))
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                            .background(AntiqueTheme.paper.opacity(0.9))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
                         } else if imageClues.isEmpty, collectionMatches.isEmpty, let recognitionError {
                             Text(recognitionError)
                                 .font(.system(size: 13, design: .serif))
@@ -274,7 +281,7 @@ struct ScannerView: View {
             }
             .sheet(isPresented: $showingSaveForm) {
                 if let image {
-                    SaveAntiqueSheet(image: image, recognizedText: recognizedText)
+                    SaveAntiqueSheet(image: image, recognizedText: recognizedText, rawMarkingText: rawMarkingText)
                         .environmentObject(collection)
                         .presentationDetents([.medium, .large])
                         .presentationDragIndicator(.visible)
@@ -283,6 +290,18 @@ struct ScannerView: View {
         }
     }
 
+
+    /// Open the camera without allowing an in-flight PhotosPicker load
+    /// to replace the newly captured image when its asynchronous read finishes.
+    private func openCamera() {
+        photoLoadGeneration = UUID()
+        selectedPhoto = nil
+        isLoadingPhoto = false
+        photoLoadError = nil
+        image = nil
+        resetScanResults()
+        showingCamera = true
+    }
 
     /// Clear every result tied to the previous photo so the next scan
     /// cannot display stale museum matches or collection comparisons.
@@ -328,7 +347,7 @@ struct ScannerView: View {
                 .frame(maxWidth: .infinity)
                 .padding(13)
                 .background(AntiqueTheme.forest)
-                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             }
             .disabled(isComparingCollection || collection.items.isEmpty)
             if collection.items.isEmpty {
@@ -355,11 +374,11 @@ struct ScannerView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(15)
         .background(AntiqueTheme.parchment.opacity(0.8))
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
     }
 
     private func compareWithCollection() {
-        guard let image, let queryCGImage = image.cgImage else { return }
+        guard let image, let queryCGImage = Self.analysisCGImage(for: image) else { return }
         let generation = scanGeneration
         // Compare every saved photo, not only the cover image. Keep the
         // best visual distance per collection item so objects with several
@@ -381,13 +400,13 @@ struct ScannerView: View {
             let queryRequest = VNGenerateImageFeaturePrintRequest()
             queryRequest.imageCropAndScaleOption = .centerCrop
             do {
-                try VNImageRequestHandler(cgImage: queryCGImage, orientation: CGImagePropertyOrientation(image.imageOrientation)).perform([queryRequest])
+                try VNImageRequestHandler(cgImage: queryCGImage, orientation: .up).perform([queryRequest])
                 guard let queryPrint = queryRequest.results?.first else { throw NSError(domain: "Antikspanaren", code: 1) }
                 for (itemID, title, candidate) in candidates {
-                    guard let cgImage = candidate.cgImage else { continue }
+                    guard let cgImage = Self.analysisCGImage(for: candidate) else { continue }
                     let request = VNGenerateImageFeaturePrintRequest()
                     request.imageCropAndScaleOption = .centerCrop
-                    try VNImageRequestHandler(cgImage: cgImage, orientation: CGImagePropertyOrientation(candidate.imageOrientation)).perform([request])
+                    try VNImageRequestHandler(cgImage: cgImage, orientation: .up).perform([request])
                     guard let candidatePrint = request.results?.first else { continue }
                     var distance: Float = 0
                     try queryPrint.computeDistance(&distance, to: candidatePrint)
@@ -427,15 +446,16 @@ struct ScannerView: View {
                 .font(.system(size: 11, weight: .semibold, design: .serif))
                 .tracking(1.2)
                 .foregroundStyle(AntiqueTheme.brass)
-            Text("Sök efter liknande föremål hos de källor Villemo använder. Sökningarna öppnas i webbläsaren och hämtar inte automatiskt auktionsresultat.")
+            Text("Sök efter liknande föremål hos etablerade auktions- och marknadsplatser. Sökningarna öppnas i webbläsaren och hämtar inte automatiskt auktionsresultat.")
                 .font(.system(size: 13, design: .serif))
                 .foregroundStyle(AntiqueTheme.mutedInk)
             TextField("Exempelvis Gustavsberg Argenta vas", text: $sourceSearchText)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
+                .font(.system(size: 14, design: .serif))
                 .padding(12)
-                .background(AntiqueTheme.paper)
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .background(AntiqueTheme.paper, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.34), lineWidth: 1))
             if hasAnalysisText {
                 Button {
                     prepareAuctionSearch()
@@ -460,7 +480,7 @@ struct ScannerView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(12)
                                 .background(AntiqueTheme.paper)
-                                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.55)))
+                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.55)))
                         }
                     }
                 }
@@ -474,9 +494,11 @@ struct ScannerView: View {
                 .foregroundStyle(AntiqueTheme.mutedInk)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(AntiqueTheme.parchment)
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+        .padding(18)
+        .background(AntiqueTheme.paper.opacity(0.96))
+        .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.42), lineWidth: 1))
+        .shadow(color: AntiqueTheme.forest.opacity(0.07), radius: 16, x: 0, y: 7)
     }
 
     private func prepareAuctionSearch() {
@@ -507,7 +529,7 @@ struct ScannerView: View {
                 .foregroundStyle(AntiqueTheme.forest)
                 .padding(12)
                 .background(AntiqueTheme.paper)
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.55)))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.55)))
             }
         }
     }
@@ -536,9 +558,17 @@ struct ScannerView: View {
             TextField("Exempel: Rörstrand, porslinsvas …", text: $museumSearchText)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .font(.system(size: 14, design: .serif))
                 .padding(12)
-                .background(AntiqueTheme.paper)
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .background(AntiqueTheme.paper, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.34), lineWidth: 1))
+            if !recognizedText.isEmpty || !rawMarkingText.isEmpty || primaryClue != nil {
+                Button(action: prepareMuseumSearch) {
+                    Label("Fyll i sökning från analysen", systemImage: "text.magnifyingglass")
+                        .font(.system(size: 13, weight: .medium, design: .serif))
+                        .foregroundStyle(AntiqueTheme.forest)
+                }
+            }
             Button {
                 Task { await searchMetCollection() }
             } label: {
@@ -551,7 +581,7 @@ struct ScannerView: View {
                 .frame(maxWidth: .infinity)
                 .padding(14)
                 .background(AntiqueTheme.forest)
-                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             }
             .disabled(isSearchingMuseums || museumSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
@@ -605,9 +635,28 @@ struct ScannerView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(AntiqueTheme.parchment)
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+        .padding(18)
+        .background(AntiqueTheme.paper.opacity(0.96))
+        .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.38), lineWidth: 1))
+        .shadow(color: AntiqueTheme.forest.opacity(0.06), radius: 15, x: 0, y: 6)
+    }
+
+    private func prepareMuseumSearch() {
+        let marking = rawMarkingText
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .prefix(2)
+            .joined(separator: " ")
+        let readable = recognizedText
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .prefix(2)
+            .joined(separator: " ")
+        let candidate = !marking.isEmpty ? marking : (!readable.isEmpty ? readable : (primaryClue ?? ""))
+        museumSearchText = String(candidate.prefix(100))
     }
 
     @MainActor
@@ -630,15 +679,20 @@ struct ScannerView: View {
             components.queryItems = [
                 URLQueryItem(name: "q", value: term),
                 URLQueryItem(name: "hasImages", value: "true"),
-                URLQueryItem(name: "isPublicDomain", value: "true"),
-                URLQueryItem(name: "limit", value: "20"),
-                URLQueryItem(name: "offset", value: "0")
+                URLQueryItem(name: "offset", value: "0"),
+                URLQueryItem(name: "limit", value: "20")
             ]
             guard let searchURL = components.url else { throw MetSearchError.invalidURL }
-            let (searchData, _) = try await URLSession.shared.data(from: searchURL)
+            var searchRequest = URLRequest(url: searchURL)
+            searchRequest.timeoutInterval = 20
+            let (searchData, searchResponse) = try await URLSession.shared.data(for: searchRequest)
             guard generation == scanGeneration else { return }
+            guard let searchHTTP = searchResponse as? HTTPURLResponse,
+                  (200..<300).contains(searchHTTP.statusCode) else {
+                throw MetSearchError.invalidResponse
+            }
             let search = try JSONDecoder().decode(MetSearchResponse.self, from: searchData)
-            let ids = Array((search.objectIDs ?? []).prefix(5))
+            let ids = Array((search.objectIDs ?? []).prefix(20))
             guard !ids.isEmpty else {
                 museumSearchError = "Inga träffar hittades. Prova ett annat namn, material eller en engelsk sökterm."
                 return
@@ -646,12 +700,17 @@ struct ScannerView: View {
 
             var found: [MetMuseumObject] = []
             for id in ids {
+                if found.count >= 5 { break }
                 guard let url = URL(string: "https://collectionapi.metmuseum.org/public/collection/v1/objects/\(id)") else { continue }
                 do {
-                    let (data, _) = try await URLSession.shared.data(from: url)
+                    var objectRequest = URLRequest(url: url)
+                    objectRequest.timeoutInterval = 20
+                    let (data, response) = try await URLSession.shared.data(for: objectRequest)
                     guard generation == scanGeneration else { return }
+                    guard let http = response as? HTTPURLResponse,
+                          (200..<300).contains(http.statusCode) else { continue }
                     let object = try JSONDecoder().decode(MetMuseumObject.self, from: data)
-                    if object.isPublicDomain { found.append(object) }
+                    if object.isPublicDomain && !object.primaryImage.isEmpty { found.append(object) }
                 } catch {
                     continue
                 }
@@ -704,9 +763,10 @@ struct ScannerView: View {
                 reportRow("Tillverkare och ålder", "Kräver en läsbar hel märkning eller jämförelse med dokumenterade modeller.")
                 reportRow("Värde", "Kräver jämförbara avslutade försäljningar – inte utropspriser eller lösa annonser.")
             }
-            .padding(12)
-            .background(AntiqueTheme.paper.opacity(0.75))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(AntiqueTheme.brass.opacity(0.35)))
+            .padding(14)
+            .background(AntiqueTheme.parchment.opacity(0.52))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.26), lineWidth: 1))
 
             if !rawMarkingText.isEmpty && rawMarkingText != recognizedText {
                 VStack(alignment: .leading, spacing: 5) {
@@ -774,7 +834,7 @@ struct ScannerView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(AntiqueTheme.parchment)
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
     }
 
     private var markingManufacturerMatches: [(maker: String, note: String, matchedText: String, sourceTitle: String?, sourceURL: String?)] {
@@ -950,12 +1010,13 @@ struct ScannerView: View {
     }
 
     private func recognizeText() {
-        guard let image, let cgImage = image.cgImage else {
-            recognitionError = "Bilden kunde inte läsas. Prova att välja eller ta en ny bild."
+        guard let image, let cgImage = Self.analysisCGImage(for: image) else {
+            recognitionError = "Bilden kunde inte förberedas för analys. Prova att välja eller ta en ny bild."
             return
         }
 
-        let cgOrientation = Self.visionOrientation(for: image.imageOrientation)
+        // analysisCGImage normalizes orientation and limits image dimensions,
+        // so Vision receives the same upright pixel data from camera and PhotosPicker.
         let generation = scanGeneration
         isRecognizingText = true
         recognitionError = nil
@@ -978,6 +1039,26 @@ struct ScannerView: View {
             markingRequest.recognitionLevel = .accurate
             markingRequest.usesLanguageCorrection = false
             markingRequest.recognitionLanguages = ["sv-SE", "en-US"]
+            markingRequest.minimumTextHeight = 0.004
+
+            // Help Vision retain specialist names and common maker terms that
+            // are easily misread on small, worn or stylized factory marks.
+            let makerVocabulary = [
+                "Rörstrand", "Gustavsberg", "Gefle", "Upsala-Ekeby", "Höganäs",
+                "Jie Gantofta", "Nittsjö", "Bo Fajans", "Kosta Boda", "Orrefors",
+                "Skruf", "Målerås", "Iittala", "Nuutajärvi", "Riihimäen Lasi",
+                "Arabia", "Royal Copenhagen", "Bing & Grøndahl", "Holmegaard",
+                "Stig Lindberg", "Lisa Larson", "Berndt Friberg", "Gunnar Nylund",
+                "Wilhelm Kåge", "Arthur Percy", "Vicke Lindstrand", "Sven Palmqvist",
+                "Edvin Öhrström", "Carl-Harry Stålhane", "Marianne Westman",
+                "Hertha Bengtson", "Signe Persson-Melin", "Per Lütken", "Jacob E. Bang",
+                "Bjørn Wiinblad", "Axel Salto", "Pukeberg", "Lindshammar",
+                "Flygsfors", "Reijmyre", "Gullaskruf", "Made in Sweden",
+                "Made in Finland", "Sweden", "Finland", "Denmark", "Sterling",
+                "925", "830", "830S", "kattfot"
+            ]
+            readingRequest.customWords = makerVocabulary
+            markingRequest.customWords = makerVocabulary
 
             // A dedicated lower-image pass helps capture maker marks commonly
             // placed on the foot, base or reverse of ceramics and glass.
@@ -985,12 +1066,14 @@ struct ScannerView: View {
             baseMarkingRequest.recognitionLevel = .accurate
             baseMarkingRequest.usesLanguageCorrection = false
             baseMarkingRequest.recognitionLanguages = ["sv-SE", "en-US"]
-            baseMarkingRequest.regionOfInterest = CGRect(x: 0, y: 0, width: 1, height: 0.48)
+            baseMarkingRequest.minimumTextHeight = 0.003
+            baseMarkingRequest.customWords = makerVocabulary
+            baseMarkingRequest.regionOfInterest = CGRect(x: 0, y: 0, width: 1, height: 0.58)
 
             let classification = VNClassifyImageRequest()
 
             do {
-                let handler = VNImageRequestHandler(cgImage: cgImage, orientation: cgOrientation)
+                let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up)
                 try handler.perform([readingRequest, markingRequest, baseMarkingRequest, classification])
                 // General descriptive OCR is filtered more strictly to reduce
                 // stray background text in the report. The raw marking passes remain
@@ -1043,6 +1126,29 @@ struct ScannerView: View {
         }
     }
 
+    /// Prepare a predictable image for Vision. UIImage.cgImage can be nil for
+    /// CI-backed or otherwise lazily decoded images, and camera/Photos images may
+    /// carry orientation metadata. Rendering once also caps memory use for large photos.
+    private static func analysisCGImage(for image: UIImage) -> CGImage? {
+        let sourceSize = image.size
+        guard sourceSize.width > 0, sourceSize.height > 0 else { return nil }
+
+        let longestSide = max(sourceSize.width, sourceSize.height)
+        let scale = min(1, 2400 / longestSide)
+        let targetSize = CGSize(
+            width: max(1, (sourceSize.width * scale).rounded()),
+            height: max(1, (sourceSize.height * scale).rounded())
+        )
+
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: targetSize, format: format)
+        return renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: targetSize))
+        }.cgImage
+    }
+
     private static func uniqueOCRLines(_ lines: [String]) -> [String] {
         var seen = Set<String>()
         return lines.compactMap { line in
@@ -1054,20 +1160,6 @@ struct ScannerView: View {
                 .joined(separator: " ")
             guard seen.insert(key).inserted else { return nil }
             return trimmed
-        }
-    }
-
-    private static func visionOrientation(for orientation: UIImage.Orientation) -> CGImagePropertyOrientation {
-        switch orientation {
-        case .up: return .up
-        case .upMirrored: return .upMirrored
-        case .down: return .down
-        case .downMirrored: return .downMirrored
-        case .left: return .left
-        case .leftMirrored: return .leftMirrored
-        case .right: return .right
-        case .rightMirrored: return .rightMirrored
-        @unknown default: return .up
         }
     }
 
@@ -1105,22 +1197,6 @@ struct ScannerView: View {
     }
 }
 
-private extension CGImagePropertyOrientation {
-    init(_ orientation: UIImage.Orientation) {
-        switch orientation {
-        case .up: self = .up
-        case .down: self = .down
-        case .left: self = .left
-        case .right: self = .right
-        case .upMirrored: self = .upMirrored
-        case .downMirrored: self = .downMirrored
-        case .leftMirrored: self = .leftMirrored
-        case .rightMirrored: self = .rightMirrored
-        @unknown default: self = .up
-        }
-    }
-}
-
 private struct CollectionImageMatch: Identifiable {
     let id = UUID()
     let title: String
@@ -1132,6 +1208,7 @@ private struct SaveAntiqueSheet: View {
     @Environment(\.dismiss) private var dismiss
     let image: UIImage
     let recognizedText: String
+    let rawMarkingText: String
 
     @State private var title = ""
     @State private var maker = ""
@@ -1143,6 +1220,15 @@ private struct SaveAntiqueSheet: View {
     @State private var purchasePrice = ""
     @State private var notes = ""
     @State private var errorMessage: String?
+
+    init(image: UIImage, recognizedText: String, rawMarkingText: String) {
+        self.image = image
+        self.recognizedText = recognizedText
+        self.rawMarkingText = rawMarkingText
+        // Put uncorrected OCR in the dedicated markings field so the user
+        // can verify and edit it before saving, rather than having to copy it.
+        _markings = State(initialValue: rawMarkingText.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
 
     var body: some View {
         NavigationStack {
@@ -1157,9 +1243,14 @@ private struct SaveAntiqueSheet: View {
                         field("Tillverkare eller konstnär", placeholder: "Om du känner till den", text: $maker)
                         field("Ungefärlig tidsperiod", placeholder: "Exempelvis omkring 1920", text: $estimatedPeriod)
                         field("Material", placeholder: "Exempelvis porslin, mässing, ek …", text: $materials)
-                        field("Stämplar och signaturer", placeholder: "Skriv av exakt eller beskriv märkningen", text: $markings)
-                        field("Skick och mått", placeholder: "Slitage, skador, lagningar, höjd/bredd …", text: $conditionNotes)
-                        field("Ursprung och proveniens", placeholder: "Tidigare ägare, inköpsplats eller historia", text: $provenance)
+                        multilineField("Stämplar och signaturer", placeholder: "Skriv av exakt eller beskriv märkningen", text: $markings)
+                        if !rawMarkingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Text("Förifyllt med rå textavläsning. Kontrollera varje tecken mot bilden och rätta vid behov innan du sparar.")
+                                .font(.system(size: 11, design: .serif))
+                                .foregroundStyle(AntiqueTheme.mutedInk)
+                        }
+                        multilineField("Skick och mått", placeholder: "Slitage, skador, lagningar, höjd/bredd …", text: $conditionNotes)
+                        multilineField("Ursprung och proveniens", placeholder: "Tidigare ägare, inköpsplats eller historia", text: $provenance)
                         field("Inköpspris i kronor", placeholder: "Lämna tomt om okänt", text: $purchasePrice)
                             .keyboardType(.decimalPad)
                         if !purchasePrice.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -1178,15 +1269,30 @@ private struct SaveAntiqueSheet: View {
                                 .font(.system(size: 13, weight: .medium, design: .serif))
                                 .foregroundStyle(AntiqueTheme.walnut)
                             TextField("Skick, mått, stämplar, var du hittade föremålet …", text: $notes, axis: .vertical)
+                                .font(.system(size: 14, design: .serif))
                                 .lineLimit(3...5)
                                 .padding(12)
-                                .background(AntiqueTheme.parchment.opacity(0.7))
-                                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                                .background(AntiqueTheme.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.34), lineWidth: 1))
                         }
                         if !recognizedText.isEmpty {
                             Text("Den avlästa texten läggs till automatiskt i anteckningarna när föremålet sparas.")
                                 .font(.system(size: 12, design: .serif))
                                 .foregroundStyle(AntiqueTheme.mutedInk)
+                        }
+                        if let loadError = collection.loadError {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Label("Samlingen är skrivskyddad", systemImage: "lock.doc")
+                                    .font(.system(size: 13, weight: .semibold, design: .serif))
+                                    .foregroundStyle(AntiqueTheme.walnut)
+                                Text(loadError)
+                                    .font(.system(size: 12, design: .serif))
+                                    .foregroundStyle(AntiqueTheme.mutedInk)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                            .background(AntiqueTheme.parchment.opacity(0.72), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
                         }
                         if let errorMessage {
                             Text(errorMessage).font(.system(size: 13, design: .serif)).foregroundStyle(.red)
@@ -1198,10 +1304,10 @@ private struct SaveAntiqueSheet: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(15)
                                 .background(AntiqueTheme.forest)
-                                .clipShape(RoundedRectangle(cornerRadius: 5))
+                                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                         }
-                        .disabled(!purchasePrice.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                  && AntiquePriceInput.normalized(purchasePrice) == nil)
+                        .disabled(collection.loadError != nil || (!purchasePrice.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                  && AntiquePriceInput.normalized(purchasePrice) == nil))
                     }
                     .padding(22)
                 }
@@ -1220,21 +1326,50 @@ private struct SaveAntiqueSheet: View {
                 .font(.system(size: 13, weight: .medium, design: .serif))
                 .foregroundStyle(AntiqueTheme.walnut)
             TextField(placeholder, text: text)
+                .font(.system(size: 14, design: .serif))
                 .padding(12)
-                .background(AntiqueTheme.parchment.opacity(0.7))
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .background(AntiqueTheme.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.34), lineWidth: 1))
+        }
+    }
+
+    private func multilineField(_ title: String, placeholder: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 13, weight: .medium, design: .serif))
+                .foregroundStyle(AntiqueTheme.walnut)
+            TextField(placeholder, text: text, axis: .vertical)
+                .font(.system(size: 14, design: .serif))
+                .lineLimit(2...5)
+                .padding(12)
+                .background(AntiqueTheme.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.34), lineWidth: 1))
         }
     }
 
     private func save() {
-        let cleanNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        let combinedNotes: String
-        if recognizedText.isEmpty {
-            combinedNotes = cleanNotes
-        } else {
-            let extracted = "Text avläst från bilden (kontrollera mot originalet):\n\(recognizedText)"
-            combinedNotes = cleanNotes.isEmpty ? extracted : cleanNotes + "\n\n" + extracted
+        guard collection.loadError == nil else {
+            errorMessage = "Samlingen är skrivskyddad. Återställ den sparade datan innan du försöker lägga till föremål."
+            return
         }
+
+        let cleanNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        var noteSections: [String] = []
+        if !cleanNotes.isEmpty {
+            noteSections.append(cleanNotes)
+        }
+
+        let cleanRecognizedText = recognizedText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !cleanRecognizedText.isEmpty {
+            noteSections.append("Text avläst från bilden (kontrollera mot originalet):\n\(cleanRecognizedText)")
+        }
+
+        let cleanRawMarkingText = rawMarkingText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !cleanRawMarkingText.isEmpty && cleanRawMarkingText != cleanRecognizedText {
+            noteSections.append("Rå avläsning av märkningar utan språklig rättning (kontrollera mot originalet):\n\(cleanRawMarkingText)")
+        }
+
+        let combinedNotes = noteSections.joined(separator: "\n\n")
 
         do {
             let normalizedPurchasePrice = purchasePrice.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -1287,12 +1422,33 @@ private struct MetMuseumObject: Decodable, Identifiable {
     let medium: String
     let department: String
     let objectURL: String
+    let primaryImage: String
     let isPublicDomain: Bool
+
     var id: Int { objectID }
+
+    private enum CodingKeys: String, CodingKey {
+        case objectID, title, artistDisplayName, objectDate, medium
+        case department, objectURL, primaryImage, isPublicDomain
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        objectID = try values.decode(Int.self, forKey: .objectID)
+        title = try values.decodeIfPresent(String.self, forKey: .title) ?? ""
+        artistDisplayName = try values.decodeIfPresent(String.self, forKey: .artistDisplayName) ?? ""
+        objectDate = try values.decodeIfPresent(String.self, forKey: .objectDate) ?? ""
+        medium = try values.decodeIfPresent(String.self, forKey: .medium) ?? ""
+        department = try values.decodeIfPresent(String.self, forKey: .department) ?? ""
+        objectURL = try values.decodeIfPresent(String.self, forKey: .objectURL) ?? ""
+        primaryImage = try values.decodeIfPresent(String.self, forKey: .primaryImage) ?? ""
+        isPublicDomain = try values.decodeIfPresent(Bool.self, forKey: .isPublicDomain) ?? false
+    }
 }
 
 private enum MetSearchError: Error {
     case invalidURL
+    case invalidResponse
 }
 
 private enum PhotoLoadError: Error {

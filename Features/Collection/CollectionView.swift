@@ -29,6 +29,34 @@ struct CollectionView: View {
         }
     }
 
+    private var emptyResultsTitle: String {
+        if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "Inga föremål matchar sökningen"
+        }
+        switch collectionFilter {
+        case .all:
+            return "Inga föremål hittades"
+        case .withEvidence:
+            return "Inga föremål har prisunderlag ännu"
+        case .needsDetails:
+            return "Inga föremål behöver kompletteras"
+        }
+    }
+
+    private var emptyResultsMessage: String {
+        if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return "Prova ett annat namn, en tillverkare, ett material eller en märkning."
+        }
+        switch collectionFilter {
+        case .all:
+            return "Kontrollera samlingen eller lägg till ett nytt föremål från skannern."
+        case .withEvidence:
+            return "Lägg till en dokumenterad prisreferens i ett föremåls detaljvy."
+        case .needsDetails:
+            return "Alla föremål har redan de grunduppgifter som filtret kontrollerar."
+        }
+    }
+
     private var estimatedItemCount: Int {
         collection.items.filter {
             !$0.valuationLow.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -76,10 +104,10 @@ struct CollectionView: View {
                     emptyState
                 } else {
                     ScrollView(showsIndicators: false) {
-                        VStack(alignment: .leading, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 20) {
                             VStack(alignment: .leading, spacing: 5) {
                                 Text("Din samling")
-                                    .font(AntiqueTheme.title(31))
+                                    .font(AntiqueTheme.title(34))
                                     .foregroundStyle(AntiqueTheme.forest)
                                 Text("\(collection.items.count) sparade föremål")
                                     .font(.system(size: 13, design: .serif))
@@ -107,8 +135,9 @@ struct CollectionView: View {
                                 }
                             }
                             .padding(12)
-                            .background(AntiqueTheme.parchment)
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.55), lineWidth: 1))
+                            .background(AntiqueTheme.paper)
+                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
 
                             Picker("Visa samlingen", selection: $collectionFilter) {
                                 ForEach(CollectionFilter.allCases) { option in
@@ -148,19 +177,33 @@ struct CollectionView: View {
                             }
 
                             if sortedItems.isEmpty {
-                                VStack(spacing: 8) {
-                                    Image(systemName: "magnifyingglass")
+                                VStack(spacing: 9) {
+                                    Image(systemName: searchText.isEmpty ? "line.3.horizontal.decrease.circle" : "magnifyingglass")
                                         .font(.title2)
                                         .foregroundStyle(AntiqueTheme.brass)
-                                    Text("Inga föremål matchar sökningen")
+                                    Text(emptyResultsTitle)
                                         .font(AntiqueTheme.title(19))
                                         .foregroundStyle(AntiqueTheme.forest)
-                                    Text("Prova ett annat namn, material eller en märkning.")
+                                    Text(emptyResultsMessage)
                                         .font(.system(size: 12, design: .serif))
                                         .foregroundStyle(AntiqueTheme.mutedInk)
+                                        .multilineTextAlignment(.center)
+                                    if !searchText.isEmpty || collectionFilter != .all {
+                                        Button("Rensa sökning och filter") {
+                                            searchText = ""
+                                            collectionFilter = .all
+                                        }
+                                        .font(.system(size: 12, weight: .medium, design: .serif))
+                                        .foregroundStyle(AntiqueTheme.forest)
+                                        .padding(.top, 3)
+                                    }
                                 }
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 32)
+                                .padding(22)
+                                .background(AntiqueTheme.paper.opacity(0.88))
+                                .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.26), lineWidth: 1))
+                                .padding(.top, 2)
                             } else {
                                 ForEach(sortedItems) { item in
                                     NavigationLink {
@@ -214,8 +257,9 @@ struct CollectionView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(AntiqueTheme.parchment.opacity(0.72))
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.35), lineWidth: 1))
+        .background(AntiqueTheme.paper.opacity(0.9))
+        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.25), lineWidth: 1))
     }
 
     private func itemRow(_ item: SavedAntique) -> some View {
@@ -232,7 +276,8 @@ struct CollectionView: View {
             }
             .frame(width: 104, height: 112)
             .clipped()
-            .overlay(Rectangle().stroke(AntiqueTheme.brass.opacity(0.5), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.30), lineWidth: 1))
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(item.title)
@@ -267,9 +312,10 @@ struct CollectionView: View {
                 .foregroundStyle(AntiqueTheme.brass)
                 .padding(.top, 5)
         }
-        .padding(12)
-        .background(AntiqueTheme.parchment.opacity(0.65))
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.4), lineWidth: 1))
+        .padding(13)
+        .background(AntiqueTheme.paper.opacity(0.92))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
     }
 
     private func recoveryState(message: String) -> some View {
@@ -293,6 +339,8 @@ struct CollectionView: View {
                 .padding(.top, 4)
         }
         .padding(28)
+        .frame(maxWidth: 420)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var emptyState: some View {
@@ -323,7 +371,9 @@ struct CollectionView: View {
                 .foregroundStyle(AntiqueTheme.brass)
                 .padding(.top, 8)
         }
-        .padding(26)
+        .padding(28)
+        .frame(maxWidth: 420)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 private enum CollectionFilter: String, CaseIterable, Identifiable {
