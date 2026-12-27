@@ -1,0 +1,39 @@
+workflows:
+  ios-testflight:
+    name: Antikspanaren – TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    integrations:
+      app_store_connect: Antikspanaren ASC
+
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: se.antikspanaren.app
+      vars:
+        XCODE_PROJECT: Antikspanaren.xcodeproj
+        XCODE_SCHEME: Antikspanaren
+      xcode: latest
+
+    scripts:
+      - name: Apply App Store signing profile
+        script: xcode-project use-profiles
+
+      - name: Build signed IPA
+        script: |
+          set -euo pipefail
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME" \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$CM_BUILD_NUMBER"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
