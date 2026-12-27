@@ -446,15 +446,16 @@ struct ScannerView: View {
                 .font(.system(size: 11, weight: .semibold, design: .serif))
                 .tracking(1.2)
                 .foregroundStyle(AntiqueTheme.brass)
-            Text("Sök efter liknande föremål hos de källor Villemo använder. Sökningarna öppnas i webbläsaren och hämtar inte automatiskt auktionsresultat.")
+            Text("Sök efter liknande föremål hos etablerade auktions- och marknadsplatser. Sökningarna öppnas i webbläsaren och hämtar inte automatiskt auktionsresultat.")
                 .font(.system(size: 13, design: .serif))
                 .foregroundStyle(AntiqueTheme.mutedInk)
             TextField("Exempelvis Gustavsberg Argenta vas", text: $sourceSearchText)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
+                .font(.system(size: 14, design: .serif))
                 .padding(12)
-                .background(AntiqueTheme.paper)
-                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .background(AntiqueTheme.paper, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.34), lineWidth: 1))
             if hasAnalysisText {
                 Button {
                     prepareAuctionSearch()
@@ -633,9 +634,11 @@ struct ScannerView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(AntiqueTheme.parchment)
-        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+        .padding(18)
+        .background(AntiqueTheme.paper.opacity(0.96))
+        .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.38), lineWidth: 1))
+        .shadow(color: AntiqueTheme.forest.opacity(0.06), radius: 15, x: 0, y: 6)
     }
 
     private func prepareMuseumSearch() {
