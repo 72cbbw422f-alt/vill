@@ -493,9 +493,11 @@ struct ScannerView: View {
                 .foregroundStyle(AntiqueTheme.mutedInk)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(AntiqueTheme.parchment)
-        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+        .padding(18)
+        .background(AntiqueTheme.paper.opacity(0.96))
+        .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.42), lineWidth: 1))
+        .shadow(color: AntiqueTheme.forest.opacity(0.07), radius: 16, x: 0, y: 7)
     }
 
     private func prepareAuctionSearch() {
@@ -757,9 +759,10 @@ struct ScannerView: View {
                 reportRow("Tillverkare och ålder", "Kräver en läsbar hel märkning eller jämförelse med dokumenterade modeller.")
                 reportRow("Värde", "Kräver jämförbara avslutade försäljningar – inte utropspriser eller lösa annonser.")
             }
-            .padding(12)
-            .background(AntiqueTheme.paper.opacity(0.75))
-            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.35)))
+            .padding(14)
+            .background(AntiqueTheme.parchment.opacity(0.52))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.26), lineWidth: 1))
 
             if !rawMarkingText.isEmpty && rawMarkingText != recognizedText {
                 VStack(alignment: .leading, spacing: 5) {
