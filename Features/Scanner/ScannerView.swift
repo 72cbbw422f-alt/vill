@@ -114,10 +114,10 @@ struct ScannerView: View {
                                     .padding(15)
                                     .background(AntiqueTheme.parchment)
                                     .overlay {
-                                        RoundedRectangle(cornerRadius: 5)
+                                        RoundedRectangle(cornerRadius: 13, style: .continuous)
                                             .stroke(AntiqueTheme.brass, lineWidth: 1)
                                     }
-                                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                             }
                             .onChange(of: selectedPhoto) { _, item in
                                 // Clearing the picker selection is also used when the
@@ -168,8 +168,8 @@ struct ScannerView: View {
                                     .foregroundStyle(AntiqueTheme.parchment)
                                     .frame(maxWidth: .infinity)
                                     .padding(15)
-                                    .background(AntiqueTheme.walnut)
-                                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                                    .background(AntiqueTheme.forest)
+                                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                                 }
                                 .disabled(isRecognizingText)
 
@@ -183,7 +183,7 @@ struct ScannerView: View {
                                         .padding(15)
                                         .background(AntiqueTheme.parchment.opacity(0.7))
                                         .overlay {
-                                            RoundedRectangle(cornerRadius: 5)
+                                            RoundedRectangle(cornerRadius: 13, style: .continuous)
                                                 .stroke(AntiqueTheme.brass, lineWidth: 1)
                                         }
                                 }
@@ -224,8 +224,9 @@ struct ScannerView: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(15)
-                            .background(AntiqueTheme.parchment.opacity(0.8))
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                            .background(AntiqueTheme.paper.opacity(0.9))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
                         }
 
                         if !recognizedText.isEmpty {
@@ -244,8 +245,9 @@ struct ScannerView: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(15)
-                            .background(AntiqueTheme.parchment.opacity(0.8))
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                            .background(AntiqueTheme.paper.opacity(0.9))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
                         } else if imageClues.isEmpty, collectionMatches.isEmpty, let recognitionError {
                             Text(recognitionError)
                                 .font(.system(size: 13, design: .serif))
@@ -345,7 +347,7 @@ struct ScannerView: View {
                 .frame(maxWidth: .infinity)
                 .padding(13)
                 .background(AntiqueTheme.forest)
-                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             }
             .disabled(isComparingCollection || collection.items.isEmpty)
             if collection.items.isEmpty {
@@ -372,7 +374,7 @@ struct ScannerView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(15)
         .background(AntiqueTheme.parchment.opacity(0.8))
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
     }
 
     private func compareWithCollection() {
@@ -452,7 +454,7 @@ struct ScannerView: View {
                 .autocorrectionDisabled()
                 .padding(12)
                 .background(AntiqueTheme.paper)
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
             if hasAnalysisText {
                 Button {
                     prepareAuctionSearch()
@@ -477,7 +479,7 @@ struct ScannerView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(12)
                                 .background(AntiqueTheme.paper)
-                                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.55)))
+                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.55)))
                         }
                     }
                 }
@@ -493,7 +495,7 @@ struct ScannerView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(AntiqueTheme.parchment)
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
     }
 
     private func prepareAuctionSearch() {
@@ -524,7 +526,7 @@ struct ScannerView: View {
                 .foregroundStyle(AntiqueTheme.forest)
                 .padding(12)
                 .background(AntiqueTheme.paper)
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.55)))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.55)))
             }
         }
     }
@@ -555,7 +557,7 @@ struct ScannerView: View {
                 .autocorrectionDisabled()
                 .padding(12)
                 .background(AntiqueTheme.paper)
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
             if !recognizedText.isEmpty || !rawMarkingText.isEmpty || primaryClue != nil {
                 Button(action: prepareMuseumSearch) {
                     Label("Fyll i sökning från analysen", systemImage: "text.magnifyingglass")
@@ -575,7 +577,7 @@ struct ScannerView: View {
                 .frame(maxWidth: .infinity)
                 .padding(14)
                 .background(AntiqueTheme.forest)
-                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             }
             .disabled(isSearchingMuseums || museumSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
@@ -631,7 +633,7 @@ struct ScannerView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(AntiqueTheme.parchment)
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
     }
 
     private func prepareMuseumSearch() {
@@ -757,7 +759,7 @@ struct ScannerView: View {
             }
             .padding(12)
             .background(AntiqueTheme.paper.opacity(0.75))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(AntiqueTheme.brass.opacity(0.35)))
+            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.35)))
 
             if !rawMarkingText.isEmpty && rawMarkingText != recognizedText {
                 VStack(alignment: .leading, spacing: 5) {
@@ -825,7 +827,7 @@ struct ScannerView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(AntiqueTheme.parchment)
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
     }
 
     private var markingManufacturerMatches: [(maker: String, note: String, matchedText: String, sourceTitle: String?, sourceURL: String?)] {
@@ -1263,7 +1265,7 @@ private struct SaveAntiqueSheet: View {
                                 .lineLimit(3...5)
                                 .padding(12)
                                 .background(AntiqueTheme.parchment.opacity(0.7))
-                                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
                         }
                         if !recognizedText.isEmpty {
                             Text("Den avlästa texten läggs till automatiskt i anteckningarna när föremålet sparas.")
@@ -1293,7 +1295,7 @@ private struct SaveAntiqueSheet: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(15)
                                 .background(AntiqueTheme.forest)
-                                .clipShape(RoundedRectangle(cornerRadius: 5))
+                                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                         }
                         .disabled(collection.loadError != nil || (!purchasePrice.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                                   && AntiquePriceInput.normalized(purchasePrice) == nil))
@@ -1317,7 +1319,7 @@ private struct SaveAntiqueSheet: View {
             TextField(placeholder, text: text)
                 .padding(12)
                 .background(AntiqueTheme.parchment.opacity(0.7))
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
         }
     }
 
@@ -1330,7 +1332,7 @@ private struct SaveAntiqueSheet: View {
                 .lineLimit(2...5)
                 .padding(12)
                 .background(AntiqueTheme.parchment.opacity(0.7))
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
         }
     }
 
