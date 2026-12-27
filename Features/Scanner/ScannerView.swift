@@ -1359,13 +1359,14 @@ private struct MetMuseumObject: Decodable, Identifiable {
     let medium: String
     let department: String
     let objectURL: String
+    let primaryImage: String
     let isPublicDomain: Bool
 
     var id: Int { objectID }
 
     private enum CodingKeys: String, CodingKey {
         case objectID, title, artistDisplayName, objectDate, medium
-        case department, objectURL, isPublicDomain
+        case department, objectURL, primaryImage, isPublicDomain
     }
 
     init(from decoder: Decoder) throws {
@@ -1377,6 +1378,7 @@ private struct MetMuseumObject: Decodable, Identifiable {
         medium = try values.decodeIfPresent(String.self, forKey: .medium) ?? ""
         department = try values.decodeIfPresent(String.self, forKey: .department) ?? ""
         objectURL = try values.decodeIfPresent(String.self, forKey: .objectURL) ?? ""
+        primaryImage = try values.decodeIfPresent(String.self, forKey: .primaryImage) ?? ""
         isPublicDomain = try values.decodeIfPresent(Bool.self, forKey: .isPublicDomain) ?? false
     }
 }
