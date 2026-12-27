@@ -77,15 +77,20 @@ struct ProfileView: View {
     }
 
     private func infoSection(_ title: String, body: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
             Text(title)
                 .font(AntiqueTheme.title(21))
                 .foregroundStyle(AntiqueTheme.forest)
             Text(body)
-                .font(.system(size: 14, design: .serif))
+                .font(.system(size: 14, design: .rounded))
                 .foregroundStyle(AntiqueTheme.mutedInk)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AntiqueTheme.paper.opacity(0.9))
+        .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.23), lineWidth: 1))
     }
 }
