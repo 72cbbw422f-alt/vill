@@ -1097,20 +1097,6 @@ struct ScannerView: View {
         }
     }
 
-    private static func visionOrientation(for orientation: UIImage.Orientation) -> CGImagePropertyOrientation {
-        switch orientation {
-        case .up: return .up
-        case .upMirrored: return .upMirrored
-        case .down: return .down
-        case .downMirrored: return .downMirrored
-        case .left: return .left
-        case .leftMirrored: return .leftMirrored
-        case .right: return .right
-        case .rightMirrored: return .rightMirrored
-        @unknown default: return .up
-        }
-    }
-
     private static func localizedClue(_ identifier: String) -> String? {
         // Vision labels can be hierarchical (for example "tableware, plate").
         // Match complete label components, not arbitrary substrings: otherwise
@@ -1142,22 +1128,6 @@ struct ScannerView: View {
             ("coin", "Mynt"), ("book", "Bok")
         ]
         return terms.first(where: { components.contains($0.0) })?.1
-    }
-}
-
-private extension CGImagePropertyOrientation {
-    init(_ orientation: UIImage.Orientation) {
-        switch orientation {
-        case .up: self = .up
-        case .down: self = .down
-        case .left: self = .left
-        case .right: self = .right
-        case .upMirrored: self = .upMirrored
-        case .downMirrored: self = .downMirrored
-        case .leftMirrored: self = .leftMirrored
-        case .rightMirrored: self = .rightMirrored
-        @unknown default: self = .up
-        }
     }
 }
 
