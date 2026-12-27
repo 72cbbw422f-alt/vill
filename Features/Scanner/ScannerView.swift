@@ -558,9 +558,10 @@ struct ScannerView: View {
             TextField("Exempel: Rörstrand, porslinsvas …", text: $museumSearchText)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .font(.system(size: 14, design: .serif))
                 .padding(12)
-                .background(AntiqueTheme.paper)
-                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.5)))
+                .background(AntiqueTheme.paper, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.34), lineWidth: 1))
             if !recognizedText.isEmpty || !rawMarkingText.isEmpty || primaryClue != nil {
                 Button(action: prepareMuseumSearch) {
                     Label("Fyll i sökning från analysen", systemImage: "text.magnifyingglass")
