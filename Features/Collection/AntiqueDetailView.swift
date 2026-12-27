@@ -573,9 +573,9 @@ struct AntiqueDetailView: View {
             TextField(hint, text: text, axis: .vertical)
                 .font(.system(size: 14, design: .serif))
                 .lineLimit(3...6)
-                .padding(11)
-                .background(AntiqueTheme.parchment.opacity(0.65))
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(AntiqueTheme.brass.opacity(0.4)))
+                .padding(12)
+                .background(AntiqueTheme.parchment.opacity(0.62), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
         }
     }
 
@@ -710,9 +710,11 @@ private struct AddEvidenceSheet: View {
                                 .font(.system(size: 12, weight: .medium, design: .serif))
                                 .foregroundStyle(AntiqueTheme.walnut)
                             TextField("Övriga uppgifter om försäljningen …", text: $notes, axis: .vertical)
+                                .font(.system(size: 14, design: .serif))
                                 .lineLimit(2...4)
-                                .padding(11)
-                                .background(AntiqueTheme.parchment.opacity(0.7))
+                                .padding(12)
+                                .background(AntiqueTheme.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
                         }
                         Text("Ett begärt pris är inte samma sak som ett faktiskt försäljningspris. Välj rätt kategori.")
                             .font(.system(size: 12, design: .serif))
@@ -785,8 +787,10 @@ private struct AddEvidenceSheet: View {
                 .font(.system(size: 12, weight: .medium, design: .serif))
                 .foregroundStyle(AntiqueTheme.walnut)
             TextField(title, text: text)
-                .padding(11)
-                .background(AntiqueTheme.parchment.opacity(0.7))
+                .font(.system(size: 14, design: .serif))
+                .padding(12)
+                .background(AntiqueTheme.parchment.opacity(0.65), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
         }
     }
 }
