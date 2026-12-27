@@ -1233,7 +1233,7 @@ private struct SaveAntiqueSheet: View {
                         field("Tillverkare eller konstnär", placeholder: "Om du känner till den", text: $maker)
                         field("Ungefärlig tidsperiod", placeholder: "Exempelvis omkring 1920", text: $estimatedPeriod)
                         field("Material", placeholder: "Exempelvis porslin, mässing, ek …", text: $materials)
-                        field("Stämplar och signaturer", placeholder: "Skriv av exakt eller beskriv märkningen", text: $markings)
+                        multilineField("Stämplar och signaturer", placeholder: "Skriv av exakt eller beskriv märkningen", text: $markings)
                         if !rawMarkingText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             Text("Förifyllt med rå textavläsning. Kontrollera varje tecken mot bilden och rätta vid behov innan du sparar.")
                                 .font(.system(size: 11, design: .serif))
@@ -1314,6 +1314,19 @@ private struct SaveAntiqueSheet: View {
                 .font(.system(size: 13, weight: .medium, design: .serif))
                 .foregroundStyle(AntiqueTheme.walnut)
             TextField(placeholder, text: text)
+                .padding(12)
+                .background(AntiqueTheme.parchment.opacity(0.7))
+                .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+        }
+    }
+
+    private func multilineField(_ title: String, placeholder: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 13, weight: .medium, design: .serif))
+                .foregroundStyle(AntiqueTheme.walnut)
+            TextField(placeholder, text: text, axis: .vertical)
+                .lineLimit(2...5)
                 .padding(12)
                 .background(AntiqueTheme.parchment.opacity(0.7))
                 .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
