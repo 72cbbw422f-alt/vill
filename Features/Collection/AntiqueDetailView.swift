@@ -331,8 +331,11 @@ struct AntiqueDetailView: View {
 
     private var valuationSection: some View {
         section("Värderingsunderlag") {
-            Text("Egen uppskattning – inte en automatisk marknadsvärdering.")
-                .font(.system(size: 12, design: .serif))
+            Label("Egen uppskattning", systemImage: "scale.3d")
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(AntiqueTheme.forest)
+            Text("Inte en automatisk marknadsvärdering. Dokumentera alltid vad uppskattningen bygger på.")
+                .font(.system(size: 12, design: .rounded))
                 .foregroundStyle(AntiqueTheme.mutedInk)
             editField("Lägre värde (kr)", text: $item.valuationLow)
                 .keyboardType(.decimalPad)
@@ -422,7 +425,11 @@ struct AntiqueDetailView: View {
                                 .foregroundStyle(AntiqueTheme.mutedInk)
                         }
                     }
-                    .padding(.vertical, 8)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(AntiqueTheme.parchment.opacity(0.52))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.24), lineWidth: 1))
                     .onTapGesture {
                         evidenceToEdit = evidence
                     }
