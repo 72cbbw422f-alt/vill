@@ -149,7 +149,7 @@ struct CollectionView: View {
                             }
 
                             if sortedItems.isEmpty {
-                                VStack(spacing: 8) {
+                                VStack(spacing: 9) {
                                     Image(systemName: "magnifyingglass")
                                         .font(.title2)
                                         .foregroundStyle(AntiqueTheme.brass)
@@ -161,7 +161,11 @@ struct CollectionView: View {
                                         .foregroundStyle(AntiqueTheme.mutedInk)
                                 }
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 32)
+                                .padding(22)
+                                .background(AntiqueTheme.paper.opacity(0.88))
+                                .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.26), lineWidth: 1))
+                                .padding(.top, 2)
                             } else {
                                 ForEach(sortedItems) { item in
                                     NavigationLink {
@@ -234,8 +238,8 @@ struct CollectionView: View {
             }
             .frame(width: 104, height: 112)
             .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.35), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.30), lineWidth: 1))
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(item.title)
@@ -270,9 +274,10 @@ struct CollectionView: View {
                 .foregroundStyle(AntiqueTheme.brass)
                 .padding(.top, 5)
         }
-        .padding(12)
-        .background(AntiqueTheme.parchment.opacity(0.65))
-        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.4), lineWidth: 1))
+        .padding(13)
+        .background(AntiqueTheme.paper.opacity(0.92))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AntiqueTheme.brass.opacity(0.28), lineWidth: 1))
     }
 
     private func recoveryState(message: String) -> some View {
@@ -296,6 +301,8 @@ struct CollectionView: View {
                 .padding(.top, 4)
         }
         .padding(28)
+        .frame(maxWidth: 420)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var emptyState: some View {
@@ -326,7 +333,9 @@ struct CollectionView: View {
                 .foregroundStyle(AntiqueTheme.brass)
                 .padding(.top, 8)
         }
-        .padding(26)
+        .padding(28)
+        .frame(maxWidth: 420)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 private enum CollectionFilter: String, CaseIterable, Identifiable {
