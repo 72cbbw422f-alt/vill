@@ -1047,6 +1047,7 @@ struct ScannerView: View {
                 "Made in Finland", "Sweden", "Finland", "Denmark", "Sterling",
                 "925", "830", "830S", "kattfot"
             ]
+            readingRequest.customWords = makerVocabulary
             markingRequest.customWords = makerVocabulary
 
             // A dedicated lower-image pass helps capture maker marks commonly
