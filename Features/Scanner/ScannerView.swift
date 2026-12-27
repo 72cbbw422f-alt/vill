@@ -555,6 +555,13 @@ struct ScannerView: View {
                 .padding(12)
                 .background(AntiqueTheme.paper)
                 .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.5)))
+            if !recognizedText.isEmpty || !rawMarkingText.isEmpty || primaryClue != nil {
+                Button(action: prepareMuseumSearch) {
+                    Label("Fyll i sökning från analysen", systemImage: "text.magnifyingglass")
+                        .font(.system(size: 13, weight: .medium, design: .serif))
+                        .foregroundStyle(AntiqueTheme.forest)
+                }
+            }
             Button {
                 Task { await searchMetCollection() }
             } label: {
@@ -624,6 +631,23 @@ struct ScannerView: View {
         .padding(16)
         .background(AntiqueTheme.parchment)
         .overlay(RoundedRectangle(cornerRadius: 5).stroke(AntiqueTheme.brass.opacity(0.65), lineWidth: 1))
+    }
+
+    private func prepareMuseumSearch() {
+        let marking = rawMarkingText
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .prefix(2)
+            .joined(separator: " ")
+        let readable = recognizedText
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .prefix(2)
+            .joined(separator: " ")
+        let candidate = !marking.isEmpty ? marking : (!readable.isEmpty ? readable : (primaryClue ?? ""))
+        museumSearchText = String(candidate.prefix(100))
     }
 
     @MainActor
